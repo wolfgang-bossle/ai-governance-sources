@@ -1,7 +1,7 @@
 {
   "name": "ai-governance-sources",
   "displayName": "AI Governance Sources",
-  "version": "0.2.9",
+  "version": "0.2.10",
   "description": "Finds provisions, addressees and original wording in the GDPR and EU AI Act sources.",
   "author": {
     "name": "Bossle CPA",

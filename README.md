@@ -10,9 +10,7 @@ The source collection covers the GDPR and the EU AI Act. National laws of EU mem
 
 ## How to use it
 
-To use the bundled local MCP tools, install Node.js 24 LTS and enable the plugin's bundled local stdio MCP server in a compatible host. Internet access to raw.githubusercontent.com is required at server startup. Restart the server to load a newly released source collection; an already running server keeps its verified source commit.
-
-On other hosts, enable the plugin. The skill reads the source files bundled with the plugin, without an MCP connection, Node.js installation, network access or a separately hosted server. If the bundled files cannot be read, the skill reports that limitation and does not reconstruct the source text from model knowledge.
+Enable the plugin. Without the bundled local MCP tools, the skill reads the source files bundled with the plugin, without an MCP connection, Node.js installation, network access or a separately hosted server. If the bundled files cannot be read, the skill reports that limitation and does not reconstruct the source text from model knowledge.
 
 Ask a general research question concerning AI systems or AI governance. Do not submit personal, confidential or privileged information.
 
@@ -76,11 +74,8 @@ Do not submit personal, confidential or privileged information. The skill instru
 
 ## Troubleshooting
 
-- A source download fails: check internet access to raw.githubusercontent.com and restart the MCP server after resolving the connection problem.
-
 - The plugin is not used: check that it is enabled. Hosts that use the local MCP tools require them to be available; other hosts require file tools that can read the bundled files.
 - Only a summary or truncated text is read: a complete provision is not established; the skill must report the limitation and omit claims about missing text.
-- The MCP server does not start: check that Node.js 24 LTS is installed and accessible to the host.
 - A quotation differs from another source: compare the cited version and language. Verify the quotation against the complete retrieved provision and check the current authoritative source.
 - No search results: try alternative relevant terms. No results does not mean that no obligation exists.
 - No curated analysis: the legal text may still be available; the curated entries cover selected obligations only.
