@@ -1,9 +1,8 @@
 import {
 	loadRemoteCatalog,
-	sourceBase,
 	sourceLimits
-} from "./chunk-O4UYYSBN.js";
-import "./chunk-PMHNZ5IN.js";
+} from "./chunk-U2Q67P2U.js";
+import "./chunk-BJY4HUGX.js";
 import "./chunk-4GCRVLOZ.js";
 import "./chunk-CZ2J6RDZ.js";
 import "./chunk-ILAEVQ4R.js";
@@ -76,6 +75,5 @@ import "./chunk-AYRWRYEI.js";
 import "./chunk-RPIPBOPC.js";
 export {
 	loadRemoteCatalog,
-	sourceBase,
 	sourceLimits
 };

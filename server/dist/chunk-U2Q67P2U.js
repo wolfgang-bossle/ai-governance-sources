@@ -1,14 +1,16 @@
 import {
 	SourceError,
+	allFiles,
+	commitId,
 	loadCatalog,
 	parseMetadata
-} from "./chunk-PMHNZ5IN.js";
+} from "./chunk-BJY4HUGX.js";
 import {
 	external_exports
 } from "./chunk-CZ2J6RDZ.js";
 
 // server/src/https-sources.ts
-var sourceBase = "https://raw.githubusercontent.com/wolfgang-bossle/ai-governance-sources/", sourceLimits = { requestMs: 15e3, totalMs: 12e4, fileBytes: 1024 * 1024, totalBytes: 16 * 1024 * 1024 }, releaseSchema = external_exports.strictObject({ commit: external_exports.string().regex(/^[a-f0-9]{40}$/) });
+var sourceBase = "https://raw.githubusercontent.com/wolfgang-bossle/ai-governance-sources/", sourceLimits = Object.freeze({ requestMs: 15e3, totalMs: 12e4, fileBytes: 1024 * 1024, totalBytes: 16 * 1024 * 1024 }), releaseSchema = external_exports.strictObject({ commit: commitId });
 async function bounded(operation, signal) {
 	let abort = () => {
 	}, stopped = new Promise((_, reject) => {
@@ -55,13 +57,12 @@ async function loadRemoteCatalog(options = {}) {
 		throw new SourceError("SOURCE_METADATA_ERROR", "The source release file is invalid.");
 	}
 	let raw = await read(`${commit}/sources.json`), metadata = parseMetadata(raw), texts = /* @__PURE__ */ new Map();
-	for (let source of metadata) for (let file of [...source.files, ...source.layer ? [source.layer] : []])
+	for (let file of metadata.flatMap(allFiles))
 		texts.set(file.path, await read(`${commit}/${file.path}`));
 	return loadCatalog(raw, texts, commit);
 }
 
 export {
-	sourceBase,
 	sourceLimits,
 	loadRemoteCatalog
 };

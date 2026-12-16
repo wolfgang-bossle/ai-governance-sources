@@ -6,7 +6,7 @@ import {
 import { createHash } from "node:crypto";
 
 // server/src/schemas.ts
-var id = external_exports.string().trim().min(1), language = id.regex(/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/), provisionRef = external_exports.strictObject({
+var id = external_exports.string().trim().min(1), commitId = external_exports.string().regex(/^[a-f0-9]{40}$/), language = id.regex(/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/), provisionRef = external_exports.strictObject({
 	source_id: id,
 	language,
 	provision_type: external_exports.enum(["article", "recital", "annex"]),
@@ -45,7 +45,7 @@ var id = external_exports.string().trim().min(1), language = id.regex(/^[a-z]{2,
 	external_exports.strictObject({ ...hitBase, hit_type: external_exports.literal("provision"), provision_ref: provisionRef }),
 	external_exports.strictObject({ ...hitBase, hit_type: external_exports.literal("curated_entry"), entry_id: id, provision_refs: external_exports.array(provisionRef) })
 ]), searchSuccess = external_exports.strictObject({
-	source_commit: external_exports.string().regex(/^[a-f0-9]{40}$/),
+	source_commit: commitId,
 	query: searchInput.omit({ cursor: !0 }),
 	searched_scope: external_exports.array(external_exports.strictObject({
 		source_id: id,
@@ -57,7 +57,7 @@ var id = external_exports.string().trim().min(1), language = id.regex(/^[a-z]{2,
 	hits: external_exports.array(hit),
 	next_cursor: id.nullable()
 }), provisionSuccess = provisionRef.extend({
-	source_commit: external_exports.string().regex(/^[a-f0-9]{40}$/),
+	source_commit: commitId,
 	citation: id,
 	source_version: sourceVersion,
 	source_notes: external_exports.string(),
@@ -79,7 +79,7 @@ var sourcePath = external_exports.string().regex(/^skills\/finding-obligations\/
 	source_version: sourceVersion,
 	files: external_exports.array(fileSchema).min(1),
 	layer: fileSchema.nullable()
-})).min(1), digest = (text) => createHash("sha256").update(text).digest("hex"), key = (r) => `${r.source_id}/${r.language}/${r.provision_type}/${r.provision_id}`;
+})).min(1), digest = (text) => createHash("sha256").update(text).digest("hex"), key = (r) => `${r.source_id}/${r.language}/${r.provision_type}/${r.provision_id}`, sameVersion = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function loadText(texts, file) {
 	let text = texts.get(file.path)?.replace(/\r\n/g, `
 `);
@@ -87,17 +87,18 @@ function loadText(texts, file) {
 	if (digest(text) !== file.sha256) throw new SourceError("SOURCE_METADATA_ERROR", "Source content does not match its metadata.");
 	return text;
 }
+var TYPES = {
+	Article: "article",
+	Artikel: "article",
+	Recital: "recital",
+	Erw\u00E4gungsgrund: "recital",
+	ANNEX: "annex",
+	ANHANG: "annex"
+};
 function parseProvisions(text, source_id, lang, version, source_notes) {
 	let pattern = /^### (Article|Artikel|Recital|Erwägungsgrund|ANNEX|ANHANG) ([\dA-Za-z]+)(?::[^\n]*)?\n\n/gm, matches = [...text.matchAll(pattern)];
 	return matches.map((m, i) => {
-		let provision_type = {
-			Article: "article",
-			Artikel: "article",
-			Recital: "recital",
-			Erw\u00E4gungsgrund: "recital",
-			ANNEX: "annex",
-			ANHANG: "annex"
-		}[m[1]], provision_id = m[2];
+		let provision_type = TYPES[m[1]], provision_id = m[2];
 		return {
 			source_id,
 			language: lang,
@@ -134,6 +135,7 @@ function parseEntries(text, source) {
 		};
 	});
 }
+var allFiles = (source) => [...source.files, ...source.layer ? [source.layer] : []];
 function parseMetadata(raw) {
 	let metadata;
 	try {
@@ -143,7 +145,7 @@ function parseMetadata(raw) {
 	}
 	if (new Set(metadata.map((s) => `${s.source_id}/${s.language}`)).size !== metadata.length)
 		throw new SourceError("SOURCE_METADATA_ERROR", "Duplicate source and language.");
-	let files = metadata.flatMap((s) => [...s.files, ...s.layer ? [s.layer] : []]);
+	let files = metadata.flatMap(allFiles);
 	if (new Set(files.map((f) => f.path)).size !== files.length)
 		throw new SourceError("SOURCE_METADATA_ERROR", "Duplicate source file paths.");
 	return metadata;
@@ -162,6 +164,8 @@ function loadCatalog(raw, texts, source_commit) {
 			if (!units.length) throw new SourceError("SOURCE_METADATA_ERROR", "A source file contains no provision.");
 			source.provisions.push(...units);
 		}
+		if (item.layer && (!sameVersion(item.layer.source_version, item.source_version) || !item.files.some((file) => sameVersion(file.source_version, item.source_version))))
+			throw new SourceError("SOURCE_METADATA_ERROR", "Curated layer version does not match the source version.");
 		if (source.entries = item.layer ? parseEntries(loadText(texts, item.layer), source) : [], new Set(source.provisions.map(key)).size !== source.provisions.length || new Set(source.entries.map((e) => e.entry_id)).size !== source.entries.length)
 			throw new SourceError("SOURCE_METADATA_ERROR", "Duplicate source identifiers.");
 		return source;
@@ -169,6 +173,7 @@ function loadCatalog(raw, texts, source_commit) {
 }
 
 export {
+	commitId,
 	provisionRef,
 	searchInput,
 	searchOutput,
@@ -176,7 +181,7 @@ export {
 	SourceError,
 	digest,
 	key,
-	parseProvisions,
+	allFiles,
 	parseMetadata,
 	loadCatalog
 };
