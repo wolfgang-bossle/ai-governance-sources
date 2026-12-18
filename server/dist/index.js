@@ -233,7 +233,7 @@ var definitions = [
 	)
 ], tools = definitions.map((d) => d.tool), calls = new Map(definitions.map((d) => [d.tool.name, d.call]));
 function createServer() {
-	let server = new Server({ name: "ai-governance-sources", version: "0.2.14" }, { capabilities: { tools: {} } });
+	let server = new Server({ name: "ai-governance-sources", version: "0.2.15" }, { capabilities: { tools: {} } });
 	return server.setRequestHandler("tools/list", async () => ({ tools })), server.setRequestHandler("tools/call", async (request) => {
 		let call = calls.get(request.params.name);
 		if (!call) throw new ProtocolError(ProtocolErrorCode.InvalidParams, "Unknown tool.");
