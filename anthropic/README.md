@@ -58,7 +58,7 @@ The plugin does not guarantee a more accurate or complete answer. Both kinds of 
 
 See the [Privacy Policy](PRIVACY.md) for data handling and platform controls.
 
-The skill reads the legal texts and curated entries bundled with the plugin. The plugin makes no network requests, and the skill instructs the host not to retrieve sources from the web. Conversation records follow the AI host's controls and policies.
+The skill reads the legal texts and curated entries bundled with the plugin. The plugin makes no network requests, and for this workflow it does not silently retrieve sources from the web (without restricting tools or web searches explicitly requested by the user). Conversation records follow the AI host's controls and policies.
 
 Your AI host processes the conversation, tool calls and returned source content under its applicable terms, settings and workspace controls. Local source retrieval does not make the entire AI conversation local.
 

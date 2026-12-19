@@ -23,8 +23,9 @@ answers. This is an instruction to the model, not an automated redaction
 guarantee. It does not remove information already entered into the conversation.
 
 The host's file tools search and read the bundled files within the AI host's
-environment. The skill instructs the host not to retrieve sources from the web;
-this is a model instruction, not an automated network filter.
+environment. For this workflow, the skill does not silently retrieve sources
+from the web (a model instruction, not an automated network filter) and does
+not restrict tools or web searches explicitly requested by the user.
 
 The plugin has no mechanism for collecting your input or answers for Bossle CPA
 and does not use them for advertising, profiling or analytics.
